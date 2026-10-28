@@ -72,7 +72,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        net.runelite.mp.notify.AndroidNotifier.setForeground(true)
+    }
+
+    override fun onStop() {
+        net.runelite.mp.notify.AndroidNotifier.setForeground(false)
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        // Leaving for real (not a config change): drop the background session too.
+        if (isFinishing) net.runelite.mp.notify.GameSessionService.stop(applicationContext)
         // A recreated activity installs its own handler in onCreate; only clear ours.
         if (net.runelite.awt.impl.AndroidAudioBridge.getRecordPermission() === recordPermission) {
             net.runelite.awt.impl.AndroidAudioBridge.setRecordPermission(null)
