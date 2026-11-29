@@ -92,6 +92,9 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         started = false
         updateAlertForeground()
+        // Leaving for real (not a config change): drop the background session too. Kept here
+        // rather than in onDestroy, which upstream edits often, so updates merge cleanly.
+        if (isFinishing) net.runelite.mp.notify.GameSessionService.stop(applicationContext)
         super.onStop()
     }
 
@@ -105,8 +108,6 @@ class MainActivity : ComponentActivity() {
         net.runelite.mp.notify.AndroidNotifier.setForeground(started && topResumed)
 
     override fun onDestroy() {
-        // Leaving for real (not a config change): drop the background session too.
-        if (isFinishing) net.runelite.mp.notify.GameSessionService.stop(applicationContext)
         // A recreated activity installs its own handler in onCreate; only clear ours.
         if (net.runelite.awt.impl.AndroidAudioBridge.getRecordPermission() === recordPermission) {
             net.runelite.awt.impl.AndroidAudioBridge.setRecordPermission(null)
